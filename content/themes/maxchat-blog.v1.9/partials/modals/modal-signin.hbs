@@ -1,0 +1,50 @@
+<div id="mc-modal-sign-in" class="mc-modal">
+  <div class="mc-modal-content">
+    <button class="mc-close">&times;</button>
+
+    <div class="mc-modal-header">
+      <img src="{{asset 'images/maxchat.png'}}" class="mc-logo" alt="Maxchat" />
+      <h2>Maxchat</h2>
+    </div>
+
+    <form
+      class="mc-form"
+      method="post"
+      data-members-form="signin"
+      {{! action="https://newsletter.maxchat.id/subscription/form?redirect=https://maxchat.id/blog/" }}
+    > 
+      <input type="hidden" name="nonce" />
+
+      <label for="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        name="email"
+        required
+        placeholder="you@example.com"
+        data-members-email
+      />
+
+      {{!-- <div>
+        <input
+          id="2b873"
+          type="checkbox"
+          name=""
+          checked
+          value="2b873bd9-641c-4bc5-99a1-096ab1011cd6"
+          required
+          readonly
+          disabled
+        />
+        <label for="2b873">Subscribe to newsletter</label>
+      </div> --}}
+
+      <button type="submit" class="mc-submit">Continue</button>
+    </form>
+
+    <p class="mc-footer-text">
+      Don't have an account?
+      <a href="#" id="mc-sign-up-text">Sign up</a>
+    </p>
+  </div>
+</div>

@@ -1,0 +1,53 @@
+{{! custom-post.hbs }}
+{{! Header }}
+{{#contentFor "styles"}}
+  <link rel="stylesheet" type="text/css" href="{{asset "css/post.css"}}" media="screen" />
+{{/contentFor}}
+
+{{> header}}
+
+<main class="content">
+    <section class="post-form">
+        <h1>Form Download Berdasarkan Tag</h1>
+        <form id="dynamic-form">
+            <div id="post-content"></div>
+            <button id="download-btn" class="btn btn-primary">Download</button>
+        </form>
+    </section>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    // Fetch posts with a specific tag
+    const tagName = new URLSearchParams(window.location.search).get('tag');
+    const apiUrl = `/ghost/api/content/posts/slug/${slug}/?key=1b3d5c38d04c165f0fd88ca581`;
+
+    try {
+        const response = await fetch(apiUrl);
+        const data = await response.json();
+        const post = data.posts[0];
+        
+        if (post) {
+            const contentElement = document.getElementById("post-content");
+            const downloadButton = document.getElementById("download-btn");
+            
+            // Get the first sentence from the post content
+            const firstSentence = post.html.split(".")[0] + ".";
+            
+            // Set the content dynamically
+            contentElement.innerHTML = `
+                <h2>${post.title}</h2>
+                <p>${firstSentence}</p>
+            `;
+            
+            // Set the download button to the first sentence link
+            downloadButton.href = firstSentence;
+        }
+    } catch (error) {
+        console.error("Error fetching post:", error);
+    }
+});
+</script>
+
+{{! Footer }}
+{{> footer}}

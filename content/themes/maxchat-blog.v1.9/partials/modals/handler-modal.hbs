@@ -1,0 +1,47 @@
+{{!-- Modal Subscribe and Sign In Logic --}}
+<script>
+  console.log('Modal handler script loaded');
+  const modalElement = {
+    subscribeBtn: document.getElementById('mc-subscribe-btn'),
+    closeBtns: document.querySelectorAll('.mc-close'),
+    subscribeModal: document.getElementById('mc-modal-subscribe'),
+  } 
+
+  const showModal = (modal) => {
+    if (modal) {
+      modal.style.display = 'flex';
+    }
+  }
+
+  const hideModal = (modal) => {
+    if (modal) {
+      modal.style.display = 'none';
+    }
+  }
+
+  const hideAllModals = () => {
+    hideModal(modalElement.subscribeModal);
+  }
+
+  // Event
+  if(modalElement.subscribeBtn) {
+    modalElement.subscribeBtn.addEventListener('click', () => showModal(modalElement.subscribeModal));
+  }
+
+  modalElement.closeBtns.forEach(btn => {
+    btn.onclick = hideAllModals;
+  });
+
+  window.addEventListener('click', (e) => {
+    if (e.target === modalElement.subscribeModal) {
+      hideAllModals();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      hideAllModals();
+    }
+  });
+  
+</script>

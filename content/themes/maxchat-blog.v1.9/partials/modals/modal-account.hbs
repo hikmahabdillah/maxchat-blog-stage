@@ -1,0 +1,20 @@
+<div id="mc-modal-account" class="mc-modal">
+  <div class="mc-modal-content">
+    <button class="mc-close">&times;</button>
+
+    <div class="mc-modal-header">
+      <img src="{{asset 'images/maxchat.png'}}" class="mc-logo" alt="Maxchat" />
+      <h2>Your Account</h2>
+    </div>
+
+    <div class="mc-content">
+      <h3 class="mc-account-name">{{@member.name}}</h3>
+      <p class="mc-email-content">{{@member.email}}</p>
+    </div>
+
+    <div class="mc-account-footer">
+      <button class="mc-btn mc-logout-btn">Log out</button>
+      {{!-- <button class="unsubscribe-btn" data-portal="unsubscribe">Unsubscribe</button> --}}
+    </div>
+  </div>
+</div>

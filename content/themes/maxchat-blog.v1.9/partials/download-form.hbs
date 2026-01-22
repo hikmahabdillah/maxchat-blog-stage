@@ -1,0 +1,23 @@
+<div class="ebook-release">
+    <div class="ebook-release__container">
+        <div class="ebook-release__image">
+            {{#if feature_image}}
+                <img src="{{feature_image}}" alt="{{title}}" />
+            {{else}}
+                <img src="{{asset "images/default-ebook.jpg"}}" alt="Default Image" />
+            {{/if}}
+        </div>
+        <div class="ebook-release__content">
+            {{!-- <h3>EBOOK RELEASE</h3> --}}
+            <h2>{{title}}</h2>
+            {{#if excerpt}}
+                <p>{{excerpt}}</p>
+            {{else}}
+                {{#content words="50"}} 
+                    <p>{{{this}}}</p>
+                {{/content}}
+            {{/if}}
+            <a href="{{url}}" class="btn-ebook">DOWNLOAD THE EBOOK</a>
+        </div>
+    </div>
+</div>

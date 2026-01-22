@@ -1,0 +1,30 @@
+<!-- Button to trigger modal -->
+{{! <button id="mbtn">Open Modal</button> }}
+
+<div id="modalDialog" class="modal modal-active">
+  <div class="modal-content animate-top">
+    <div>
+      <div class="modal-header">
+        <h5 class="modal-title">Tags</h5>
+        <button type="button" class="close">
+          <span aria-hidden="true">x</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <section class="m-tags in-post">
+          <ul class="">
+            {{#get "tags" limit="100" include="count.posts"}}
+              {{#foreach tags}}
+                <li class="chip">
+                  <a class="chip-content" href="{{url}}" title="{{name}}">
+                    {{name}}
+                  </a>
+                </li>
+              {{/foreach}}
+            {{/get}}
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

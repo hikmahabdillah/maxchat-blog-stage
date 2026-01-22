@@ -1,0 +1,26 @@
+{{!< default}}
+
+<main class="main-wrap">
+  <section class="thankyou-page container">
+    <h1 class="thankyou-title">{{title}}</h1>
+
+    {{#if feature_image}}
+      <div class="thankyou-image-wrapper">
+        <img src="{{feature_image}}" alt="{{title}}" class="thankyou-image" />
+      </div>
+    {{/if}}
+
+    {{#if custom_excerpt}}
+      <p class="thankyou-excerpt">{{custom_excerpt}}</p>
+    {{/if}}
+
+    <div class="thankyou-content">
+      {{content}}
+    </div>
+
+    <div class="thankyou-back">
+      <a href="/" class="btn btn-primary">⬅️ Kembali ke Beranda</a>
+    </div>
+  </section>
+</main>
+  

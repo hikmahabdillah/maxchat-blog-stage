@@ -1,0 +1,107 @@
+{{!-- Language Switcher Logic --}}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const langSelect = document.getElementById("langSelect");
+    const langDropdown = document.querySelector(".lang-dropdown");
+
+    // scroll event for lang dropdown
+    window.addEventListener("scroll", () => {
+      if (langDropdown) {
+        if (window.scrollY > 10) {
+          langDropdown.style.transform = "translateY(20px)";
+        } else {
+          langDropdown.style.transform = "translateY(100px)";
+        }
+      }
+    });
+
+    // kalau elemen belum ada, hentikan
+    if (!langSelect || !langDropdown) return;
+
+    // 🔹 hide dropdown di halaman detail download
+    const path = window.location.pathname.replace(/\/+$/, ""); // hapus trailing slash
+    // match: /blog/download/<slug>
+    const isDownloadDetail = /^\/blog\/download\/[^\/]+$/.test(path);
+
+    if (isDownloadDetail) {
+      langDropdown.style.display = "none";
+      return; // hentikan script
+    }
+
+    // ambil mapping dari lang-pair
+    const pairEl = document.getElementById("lang-pair");
+    let langPair = {};
+    if (pairEl) {
+      try {
+        langPair = JSON.parse(pairEl.textContent);
+      } catch (e) {
+        console.warn("Invalid JSON in #lang-pair:", e);
+      }
+    }
+
+    // deteksi base prefix
+    let basePrefix = "";
+    const canonical = document.querySelector("link[rel='canonical']");
+    if (canonical && canonical.href) {
+      const pathParts = new URL(canonical.href).pathname.split("/").filter(Boolean);
+      if (pathParts[0] === "blog") basePrefix = "/blog";
+    } else if (window.location.pathname.startsWith("/blog/")) {
+      basePrefix = "/blog";
+    }
+
+    // deteksi bahasa saat ini
+    const isEn = window.location.pathname.includes("/en/");
+    langSelect.value = isEn ? "en" : "id";
+
+    langSelect.addEventListener("change", (e) => {
+      const selectedLang = e.target.value;
+      const origin = window.location.origin;
+      const currentPath = window.location.pathname.replace(/\/+$/, "");
+      let newUrl = "";
+
+      // 1) link alternate
+      const altLink = document.querySelector(`link[rel="alternate"][hreflang="${selectedLang}"]`);
+      if (altLink && altLink.href) {
+        window.location.href = altLink.href;
+        return;
+      }
+
+      const norm = (p) => (p ? (p.startsWith("/") ? p : "/" + p) : "");
+
+      // 2) mapping lang-pair
+      if (pairEl && langPair[selectedLang]) {
+        const targetPath = norm(langPair[selectedLang]);
+        if (currentPath.includes("/download/")) {
+          const slug = currentPath.split("/download/")[1] || "";
+          const slugClean = slug.replace(/^\/+|\/+$/g, "");
+          if (targetPath.includes("/download/") || (slugClean && targetPath.includes(slugClean))) {
+            newUrl = origin + targetPath;
+          } else {
+            newUrl = origin + basePrefix + "/download" + targetPath;
+          }
+        } else {
+          newUrl = origin + basePrefix + targetPath;
+        }
+        window.location.href = newUrl;
+        return;
+      }
+
+      // 3) homepage blog
+      if (currentPath === basePrefix || currentPath === basePrefix + "/en") {
+        newUrl = origin + basePrefix + (selectedLang === "en" ? "/en/" : "/");
+        window.location.href = newUrl;
+        return;
+      }
+
+      // 4) pagination -> reset ke page 1
+      if (/\/page\/\d+\/?$/.test(currentPath)) {
+        newUrl = origin + basePrefix + (selectedLang === "en" ? "/en/page/1/" : "/page/1/");
+        window.location.href = newUrl;
+        return;
+      }
+
+      // 5) fallback
+      alert("Belum ada versi " + selectedLang.toUpperCase() + " untuk halaman ini.");
+    });
+  });
+</script>

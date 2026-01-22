@@ -1,0 +1,52 @@
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('mc-form-subscribe');
+  const modal = document.getElementById('mc-modal-subscribe')
+  if (!form) return;
+    
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+
+    try {
+      const member = {
+        email: form.email.value,
+        name: form.name.value
+      };
+      const salesCheck = form.sales_optin.checked;
+      const listUuids = salesCheck
+        ? [
+            '8291342c-cde7-473c-9f1e-9634b5d2d348', // Sales list
+            '2b873bd9-641c-4bc5-99a1-096ab1011cd6'  // General list
+          ]
+        : ['2b873bd9-641c-4bc5-99a1-096ab1011cd6']; // General list only
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Please wait...';
+      
+      // Send subscription data to webhook n8n
+      const syncResponse = await fetch('https://n8n.maxchat.dev/webhook-test/ghost-local-subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: member.email,
+          name: member.name || '',
+          list_uuids: listUuids
+        })
+      });
+
+      if (syncResponse.ok) {
+        form.reset();
+
+        if(modal) modal.style.display = 'none';  
+        console.log("Listmonk sync successful!");
+      } else {
+        console.error("Listmonk sync failed with status:", syncResponse.status);
+      }
+
+    } catch (error) {
+      console.error("Error during Listmonk sync:", error);
+    }
+  })
+});
+</script>

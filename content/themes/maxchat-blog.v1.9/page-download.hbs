@@ -1,0 +1,241 @@
+{{!< default}}
+
+{{#contentFor "preload"}}
+  <link rel="preload" href="{{asset "css/post.css"}}" as="style" />
+  <link rel="preload" href="{{asset "css/new.css"}}" as="style" />
+  <link rel="preload" href="{{asset "js/post.js"}}" as="script" />
+{{/contentFor}}
+
+{{#contentFor "styles"}}
+  <link rel="stylesheet" type="text/css" href="{{asset "css/post.css"}}" media="screen" />
+  <link rel="stylesheet" type="text/css" href="{{asset "css/new.css"}}" media="screen" />
+ 
+{{/contentFor}}
+
+<main class="main-wrap">
+  {{> header}}
+
+  <div id="ebook-container" class="slug-container">
+    <p>🔄 Memuat eBook...</p> 
+  </div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const path = window.location.pathname;
+    console.log('Current path:', path);
+    
+    // Ekstrak slug dari URL
+    const slugMatch = path.match(/\/download\/([^\/]+)/);
+    const slug = slugMatch ? slugMatch[1] : null;
+    
+    console.log('Extracted slug:', slug);
+    const container = document.getElementById("ebook-container");
+
+    if (!slug) {
+      container.innerHTML = "<p>❌ Slug tidak ditemukan dalam URL</p>";
+      return;
+    }
+
+    // Gunakan FULL URL Ghost CMS API - DIPERBAIKI
+    const apiKey = "c787e6bc74344a46a2c939360a";
+    const apiUrl = `https://maxchat.id/blog/ghost/api/content/posts/slug/${slug}/?key=${apiKey}&include=authors,tags`;
+
+    console.log('Fetching from API:', apiUrl);
+
+    try {
+      const res = await fetch(apiUrl);
+      
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+      
+      const data = await res.json();
+      console.log('API Response:', data);
+      
+      const post = data.posts?.[0];
+
+      if (!post) {
+        container.innerHTML = `
+          <div class="error-container">
+            <p>❌ EBook tidak ditemukan di CMS</p>
+            <p>Slug: ${slug}</p>
+            <button onclick="location.reload()" style="margin-top: 1rem; padding: 0.5rem 1rem; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+              Coba Lagi
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Render konten eBook
+   
+      container.innerHTML = `
+        <div class="ebook-grid">
+          <div class="ebook-content">
+            ${post.feature_image ? `<div class="ebook-thumbnail"><img src="${post.feature_image}" alt="${post.title}" /></div>` : ""}
+            <div class="ebook-details">
+              <h1 class="ebook-title">${post.title}</h1>
+              <p class="ebook-excerpt">${post.excerpt || post.custom_excerpt || ""}</p>
+            </div>
+            <div class="ebook-html">${post.html}</div>
+          </div>
+
+          <div class="page-download-sections">
+            <div class="download-wrapper">
+              <div class="download-details">
+                <h2>Get your copy now</h2>
+                <p>Join other professionals who have downloaded the eBook!</p>
+                <form id="download-form" class="download-form">
+                  <label for="first-name">First Name *</label>
+                  <input type="text" id="first-name" name="firstName" required>
+
+                  <label for="last-name">Last Name *</label>
+                  <input type="text" id="last-name" name="lastName" required>
+
+                  <label for="job-title">Job Title *</label>
+                  <input type="text" id="job-title" name="jobTitle" required>
+
+                  <label for="work-email">Work Email *</label>
+                  <input type="email" id="work-email" name="workEmail" required>
+
+                  <div class="download-consent">
+                    <div class="download-checkbox">
+                      <input class="download-checkbox2" type="checkbox" id="terms" name="terms" value="Agreed" checked disabled required>
+                      <label for="terms">Saya menyetujui <a href="/terms" target="_blank">Syarat dan Ketentuan</a>.</label>
+                    </div>
+                    <div class="download-checkbox">
+                      <input class="download-checkbox2" type="checkbox" id="consent" name="consent" value="Yes">
+                      <label for="consent">Saya ingin berpartisipasi dalam survei, konten eksklusif, atau pembaruan lainnya (opsional).</label>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="download-button" id="submit-button">Dapatkan eBook Sekarang</button>
+
+                  <div id="loading-indicator" style="display: none; margin-top: 1rem;">
+                    <div class="spinner"></div> <span style="margin-left: 8px;">Memproses permintaan Anda...</span>
+                  </div>
+
+                  <div class="download-privacy-info">Privasi Anda penting bagi kami. Kami tidak akan mengirimkan spam.</div>
+                  <div class="download-legal-info">Dengan mengirimkan formulir ini, Anda menyetujui pemrosesan data sesuai kebijakan kami.</div>
+                  <div id="form-message" style="margin-top: 1rem; font-weight: bold;"></div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Handle form submission
+      const form = document.getElementById("download-form");
+      const messageBox = document.getElementById("form-message");
+      const loadingIndicator = document.getElementById("loading-indicator");
+      const submitButton = document.getElementById("submit-button");
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        
+        // Validasi form
+        if (!form.checkValidity()) {
+          messageBox.textContent = "❌ Harap isi semua field yang wajib diisi.";
+          messageBox.className = "error";
+          return;
+        }
+
+        const formData = new FormData(form);
+        messageBox.textContent = "";
+        messageBox.className = "";
+        loadingIndicator.style.display = "flex";
+        submitButton.disabled = true;
+
+        try {
+          // Kirim data ke Google Apps Script
+          const googleScriptResponse = await fetch(
+            "https://script.google.com/macros/s/AKfycbzSAj9ZVOZo3vdxRlVo8bXmt5bu6ZoKL_n8yj1cOw0UHlDn38oyQOB3TL-oUhESMgc/exec",
+            {
+              method: "POST",
+              body: formData
+            }
+          );
+
+          if (!googleScriptResponse.ok) {
+            throw new Error('Gagal mengirim data ke Google Sheets');
+          }
+
+          // Dapatkan URL download dari custom_excerpt atau custom field
+          const driveUrl = post.custom_excerpt;
+          
+          if (driveUrl && driveUrl.startsWith('http')) {
+            // Buka URL download di tab baru
+            window.open(driveUrl, "_blank");
+            
+            // Tampilkan pesan sukses
+            messageBox.textContent = "✅ Terima kasih! eBook telah berhasil diunduh.";
+            messageBox.className = "success";
+            
+            // Redirect setelah 2 detik
+            setTimeout(() => {
+              // Cek apakah halaman thank you ada
+              const thankYouSlug = `thankyou-${slug}`;
+              const thankYouApiUrl = `https://maxchat.id/blog/ghost/api/content/pages/slug/${encodeURIComponent(thankYouSlug)}/?key=${apiKey}`;
+              
+              fetch(thankYouApiUrl)
+                .then(response => response.json())
+                .then(data => {
+                  if (data.pages && data.pages.length > 0) {
+                    window.location.href = `/${thankYouSlug}/`;
+                  } else {
+                    // Fallback ke halaman post asli
+                    window.location.href = `/${slug}/`;
+                  }
+                })
+                .catch(() => {
+                  // Fallback ke halaman post asli jika error
+                  window.location.href = `/${slug}/`;
+                });
+            }, 2000);
+            
+          } else {
+            messageBox.textContent = "⚠️ URL download tidak tersedia. Silakan hubungi administrator.";
+            messageBox.className = "error";
+          }
+
+        } catch (error) {
+          console.error("Error:", error);
+          messageBox.textContent = "❌ Terjadi kesalahan. Silakan refresh halaman dan coba lagi.";
+          messageBox.className = "error";
+        } finally {
+          loadingIndicator.style.display = "none";
+          submitButton.disabled = false;
+        }
+      });
+
+    } catch (err) {
+      console.error("Fetch error:", err);
+      container.innerHTML = `
+        <div class="error-container">
+          <p>🚫 Gagal memuat data eBook</p>
+          <p style="font-size: 0.9rem; color: #666;">Error: ${err.message}</p>
+          <p style="font-size: 0.9rem; color: #666;">API URL: ${apiUrl}</p>
+          <button onclick="location.reload()" style="margin-top: 1rem; padding: 0.5rem 1rem; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            Coba Lagi
+          </button>
+        </div>
+      `;
+    }
+  });
+</script>
+
+  <section class="m-subscribe-section js-newsletter">
+    <div class="l-wrapper in-post">
+      <div class="m-subscribe-section__content">
+        <div class="m-subscribe-section__text">
+          <h4 class="m-subscribe-section__title"></h4>
+          <p class="m-subscribe-section__description"></p>
+        </div>
+        <div class="m-subscribe-section__form">
+          {{> "newsletter-form"}}
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

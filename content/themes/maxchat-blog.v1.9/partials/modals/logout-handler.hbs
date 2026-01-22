@@ -1,0 +1,71 @@
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const logoutBtn = document.querySelector('.mc-logout-btn');
+    const logoutModal = document.getElementById('mc-modal-logout-confirm');
+    const confirmBtn = document.querySelector('.mc-confirm-logout');
+    const cancelBtn = document.querySelector('.mc-cancel-logout');
+    const closeBtn = logoutModal ? logoutModal.querySelector('.mc-close') : null;
+    
+    // Buka modal konfirmasi ketika klik logout
+    if (logoutBtn && logoutModal) {
+      logoutBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        // Tutup modal account
+        const accountModal = document.getElementById('mc-modal-account');
+        if (accountModal) {
+          accountModal.style.display = 'none';
+        }
+        // Buka modal konfirmasi
+        logoutModal.style.display = 'flex';
+      });
+    }
+
+    if(confirmBtn){
+      confirmBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        
+        console.log('Logging out...');
+      });
+    }
+    
+    // Handle cancel
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        logoutModal.style.display = 'none';
+        // Buka kembali modal account
+        const accountModal = document.getElementById('mc-modal-account');
+        if (accountModal) {
+          accountModal.style.display = 'flex';
+        }
+      });
+    }
+    
+    // Handle close button
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        logoutModal.style.display = 'none';
+        // Buka kembali modal account
+        const accountModal = document.getElementById('mc-modal-account');
+        if (accountModal) {
+          accountModal.style.display = 'flex';
+        }
+      });
+    }
+    
+    // Close modal ketika klik di luar modal
+    if (logoutModal) {
+      window.addEventListener('click', function(e) {
+        if (e.target === logoutModal) {
+          logoutModal.style.display = 'none';
+          // Buka kembali modal account
+          const accountModal = document.getElementById('mc-modal-account');
+          if (accountModal) {
+            accountModal.style.display = 'flex';
+          }
+        }
+      });
+    }
+  }); 
+</script>

@@ -1,0 +1,20 @@
+routes:
+  /download/:slug/:
+    template: page-download
+  /en/download/:slug/:
+    template: page-download
+
+collections:
+  /:
+    permalink: /{slug}/
+    template: index
+    filter: "tag:hash-id"
+
+  /en/:
+    permalink: /en/{slug}/
+    template: index
+    filter: "tag:hash-en"
+
+taxonomies:
+  tag: /tag/{slug}/
+  author: /author/{slug}/
